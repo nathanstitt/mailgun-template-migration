@@ -14,10 +14,13 @@ def get_template(name):
     else:
         return False
 
-def create_template(name, description, template):
-    r = requests.post('{}/{}/templates'.format(MG_BASE_URL, MG_NEW_MAIL_DOMAIN), auth=('api', MG_API_KEY), data={'name': name, 'description': description, 'template': template})
+def create_template(name, description, template, mjml):
+    r = requests.post('{}/{}/templates'.format(MG_BASE_URL, MG_NEW_MAIL_DOMAIN), auth=('api', MG_API_KEY), data={
+        template: 'handlebars', mjml: mjml, 'active': 'yes',
+        'name': name, 'description': description, 'template': template
+    })
     if r.status_code == 200 and r.json()['message'] == 'template has been stored':
-        return r.json()['template']
+        return r.json()
     else:
         return False
 
@@ -55,7 +58,7 @@ def migrate_template(operation):
     for templateName in templateNames:
         print('Copying template {} to domain {}'.format(templateName, MG_NEW_MAIL_DOMAIN))
         resp = get_template(templateName)
-        r = create_template(templateName, resp['description'], resp['version']['template'])
+        r = create_template(templateName, resp['description'], resp['version']['template'], resp['version']['mjml'])
         print('Template {} created in new domain'.format(templateName) if r else 'Failed to create template {} in new domain'.format(templateName))
         if operation == 'move':
             r = delete_template(templateName)
