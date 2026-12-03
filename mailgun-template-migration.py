@@ -17,6 +17,7 @@ def get_template(name):
 def create_template(name, description, template, mjml):
     r = requests.post('{}/{}/templates'.format(MG_BASE_URL, MG_NEW_MAIL_DOMAIN), auth=('api', MG_API_KEY), data={
         template: 'handlebars', mjml: mjml, 'active': 'yes',
+        'createdBy': 'dnd',
         'name': name, 'description': description, 'template': template
     })
     if r.status_code == 200 and r.json()['message'] == 'template has been stored':
